@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>A New Year Surprise for You</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box }
+  body { height:100vh; height:100dvh; overflow:hidden; color:#fff1f4; text-align:center;
+    background:radial-gradient(circle at 50% 30%,#3b1244,#160a2b 55%,#070414);
+    font:500 1.25rem/1.6 'Cormorant Garamond',serif;
+    user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none }
+  #sky { z-index:2 }
+  .screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:20px; padding:24px; transition:opacity .9s, visibility .9s }
+  .hide { opacity:0; visibility:hidden }
+  h1, h2 { font:400 clamp(2.4rem,10vw,4rem)/1.3 'Great Vibes',cursive; color:#ffd98e; text-shadow:0 0 24px #ff5c9a99 }
+  .ring { position:relative; display:grid; place-items:center; width:200px; height:200px }
+  .orbit { position:absolute; inset:0; animation:spin 6s linear infinite }
+  .orbit i { position:absolute; left:50%; top:50%; margin:-16px 0 0 -10px; font-style:normal; color:#ff8fb1;
+    text-shadow:0 0 12px #ff4f8b; transform:rotate(calc(var(--i) * 36deg)) translateY(-88px) }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  .big { font-size:8.5rem; line-height:1; color:#ff4f8b; filter:drop-shadow(0 0 20px #ff4f8b); animation:beat 1s infinite }
+  #count { position:absolute; font-size:2.6rem; color:#fff }
+  @keyframes beat { 20% { transform:scale(1.18) } 40% { transform:scale(1) } }
+  .bar { width:240px; height:8px; border-radius:9px; background:#fff2; overflow:hidden }
+  .bar i { display:block; height:100%; background:linear-gradient(90deg,#ff4f8b,#ffd98e); animation:load 5s linear forwards }
+  @keyframes load { from { width:0 } to { width:100% } }
+  .star { position:absolute; color:#ffd98e; animation:twinkle 1.6s ease-in-out infinite alternate }
+  @keyframes twinkle { from { opacity:.1; transform:scale(.6) } to { opacity:1; transform:scale(1.2) } }
+  .heart { width:210px; border:0; background:none; cursor:pointer; touch-action:none; filter:drop-shadow(0 0 22px #ff4f8b) }
+  .heart svg { display:block; width:100%; overflow:visible }
+  .wave { animation:wave 1.2s linear infinite }
+  @keyframes wave { to { transform:translateX(-50px) } }
+  .happy, .holding .idle { display:none }
+  .holding .happy { display:inline }
+  .paper { width:100%; max-width:500px; max-height:90%; overflow-y:auto; padding:28px 24px; border-radius:20px;
+    background:#fff8ee; color:#4a1830; border:2px solid #d9a45b; box-shadow:0 0 40px #ff4f8b66;
+    transition:opacity .6s }
+  .paper h2 { color:#b01e5a; text-shadow:none }
+  .paper p { margin-top:14px; font:400 1.35rem/1.7 'Dancing Script',cursive }
+  .paper button { margin-top:20px; padding:10px 24px; border:0; border-radius:30px; background:#d6336c;
+    color:#fff; font:inherit; cursor:pointer }
+  .paper iframe { width:100%; height:200px; margin-top:20px; border:0; border-radius:12px }
+  .peek .paper { opacity:.08; pointer-events:none }
+</style>
+</head>
+<body>
+<canvas id="garden"></canvas>
+<canvas id="sky"></canvas>
+
+<div class="screen" id="loading">
+  <div class="ring">
+    <div class="orbit">
+      <i style="--i:0">♥</i><i style="--i:1">✿</i><i style="--i:2">♥</i><i style="--i:3">✿</i><i style="--i:4">♥</i>
+      <i style="--i:5">✿</i><i style="--i:6">♥</i><i style="--i:7">✿</i><i style="--i:8">♥</i><i style="--i:9">✿</i>
+    </div>
+    <div class="big">♥</div>
+    <b id="count">5</b>
+  </div>
+  <h2>Loading my love…</h2>
+  <p id="status">This'll only take a few seconds, babi!</p>
+  <div class="bar"><i></i></div>
+</div>
+
+<div class="screen hide" id="gate">
+  <h1>Hi, My Babi!</h1>
+  <p>It's a bit short pero it's still a message hehe, love you!</p>
+  <button class="heart" id="heart" aria-label="Hold to open">
+    <svg viewBox="0 0 100 92">
+      <defs>
+        <path id="shape" d="M50 88C20 68 4 50 4 30C4 15 15 5 28 5C38 5 46 11 50 20C54 11 62 5 72 5C85 5 96 15 96 30C96 50 80 68 50 88Z"/>
+        <clipPath id="clip"><use href="#shape"/></clipPath>
+      </defs>
+      <use href="#shape" fill="#4a1648"/>
+      <g clip-path="url(#clip)">
+        <g id="liquid" transform="translate(0 94)">
+          <path class="wave" fill="#ff4f8b" d="M0 0q12.5-7 25 0t25 0t25 0t25 0t25 0t25 0V100H0Z"/>
+        </g>
+      </g>
+      <use href="#shape" fill="none" stroke="#ffd98e" stroke-width="2.5"/>
+      <path d="M14 30Q15 16 28 13" fill="none" stroke="#fff8" stroke-width="4" stroke-linecap="round"/>
+      <g class="idle" fill="#fff"><circle cx="35" cy="37" r="4"/><circle cx="65" cy="37" r="4"/></g>
+      <path class="happy" d="M29 39q6-9 12 0M59 39q6-9 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <path d="M43 47q7 8 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <g id="blush" fill="#ffb3cb" opacity=".3"><ellipse cx="26" cy="47" rx="7" ry="4"/><ellipse cx="74" cy="47" rx="7" ry="4"/></g>
+    </svg>
+  </button>
+  <p id="hint">Press and hold the heart to open po, babi!</p>
+</div>
+
+<div class="screen hide" id="letter">
+  <div class="paper">
+    <h2>Happy New Year 2027!</h2>
+    <p>As the fireworks light up the sky kung meron man, I just want you to know that you are the brightest part of my year and my life, babi!</p>
+    <p>Thank you for every effort, every laugh, every kiss, every hug, every love and every moment you chose to stay and patient with me as well as treating me with full of understanding and endless affection. This new year, I promise to keep choosing you, to take care and look after you, and to make more beautiful memories together.</p>
+    <p>I love you, today and in all the years to come, my babi. thank you for being here with me and for always being the reason to my smile and laughter, Thank you for keeping my heart safe and for loving the little boy in me who only wanted nothing but love and presence. Nandito lang rin ako palagi for you as your safe space and someone to love you.</p>
+    <p>Happy New Year, Forever yours and always, Sweetest Babi! ♥</p>
+    <button id="more">Press me for dami Fireworks!</button>
+    <div id="player"></div>
+  </div>
+</div>
+
+<script>
+const SONG = "https://www.youtube.com/watch?v=BK0p3aXz9to&list=RDBK0p3aXz9to&start_radio=1";
+
+const $ = id => document.getElementById(id);
+const g = $('garden').getContext('2d'), c = $('sky').getContext('2d');
+const rand = (a, b) => a + Math.random() * (b - a);
+const TAU = Math.PI * 2;
+const colors = ['#ff4f8b', '#ffd98e', '#ff8fb1', '#c78bff', '#7fe7ff'];
+const videoId = (SONG.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/) || [])[1];
+const music = SONG && !videoId ? new Audio(SONG) : null;
+if (music) music.loop = true;
+let W, H, parts = [], rockets = [], opened = false, peekTimer;
+
+for (let i = 0; i < 40; i++) {
+  const star = document.createElement('span');
+  star.className = 'star';
+  star.textContent = '✦';
+  star.style.cssText = `left:${rand(0, 100)}%;top:${rand(0, 100)}%;font-size:${rand(8, 20)}px;animation-delay:-${rand(0, 3)}s`;
+  $('loading').append(star);
+}
+
+function petal(x, len, wid, light, dark) {
+  const shade = x.createLinearGradient(0, 0, 0, -len);
+  shade.addColorStop(0, dark);
+  shade.addColorStop(1, light);
+  x.fillStyle = shade;
+  x.strokeStyle = '#fff5';
+  x.beginPath();
+  x.moveTo(0, 0);
+  x.bezierCurveTo(-wid, -len * .2, -wid, -len, 0, -len);
+  x.bezierCurveTo(wid, -len, wid, -len * .2, 0, 0);
+  x.fill();
+  x.stroke();
+}
+
+function makeFlower([rings, count, width, light, dark]) {
+  const art = document.createElement('canvas');
+  art.width = art.height = 400;
+  const x = art.getContext('2d');
+  x.translate(200, 200);
+  x.shadowColor = '#0006';
+  x.shadowBlur = 6;
+  for (let r = 0; r < rings; r++) {
+    const k = 1 - r / (rings + 1);
+    for (let i = 0; i < count; i++) {
+      x.save();
+      x.rotate(i / count * TAU + r * .45);
+      petal(x, 185 * k, width * k + 8, light, dark);
+      x.restore();
+    }
+  }
+  x.fillStyle = '#ffd23f';
+  for (let i = 0; i < 60; i++) {
+    const d = Math.sqrt(i) * 3;
+    x.beginPath();
+    x.arc(Math.cos(i * 2.4) * d, Math.sin(i * 2.4) * d, 3, 0, TAU);
+    x.fill();
+  }
+  return art;
+}
+
+const flowers = [
+  [6, 7, 60, '#ff8fb1', '#8e0f3f'],
+  [5, 10, 45, '#ffe3ec', '#d94f86'],
+  [6, 18, 24, '#ffd98e', '#d9482b'],
+  [3, 8, 45, '#fff', '#8a55c4']
+].map(makeFlower);
+
+const spots = [
+  [.05,.96,.46,0], [.28,1,.32,1], [0,.8,.26,2], [.95,.96,.46,1], [.72,1,.32,0],
+  [1,.8,.26,3], [.5,1.03,.28,2], [.02,.03,.3,1], [.98,.03,.3,0]
+];
+
+function drawGarden(t) {
+  g.clearRect(0, 0, W, H);
+  const bloom = Math.min(1, t / 2000);
+  spots.forEach(([px, py, s, type], n) => {
+    const size = s * Math.min(W, H) * bloom;
+    g.save();
+    g.translate(px * W, py * H);
+    g.rotate(n + Math.sin(t / 1800 + n) * .07);
+    for (let i = 0; i < 4; i++) {
+      g.rotate(TAU / 4);
+      petal(g, size * .75, size * .2, '#5fbf7a', '#0f4a34');
+    }
+    g.drawImage(flowers[type], -size / 2, -size / 2, size, size);
+    g.restore();
+  });
+}
+
+function spark(x, y, vx, vy, color, isHeart, fade = .01) {
+  parts.push({ x, y, vx, vy, color, isHeart, fade, life: 1, turn: rand(-.5, .5) });
+}
+
+function burst(x, y, isHeart) {
+  const color = colors[Math.floor(rand(0, colors.length))];
+  const size = Math.min(W, H) * rand(.2, .32) * .05;
+  for (let i = 0; i < 90; i++) {
+    const t = i / 90 * TAU;
+    if (isHeart) {
+      const hx = Math.sin(t) ** 3;
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) / 16;
+      spark(x, y, hx * size, hy * size, i % 2 ? '#ff4f8b' : '#ffb3cb', true);
+    } else {
+      const v = size * rand(.2, 1);
+      spark(x, y, Math.cos(t) * v, Math.sin(t) * v, color);
+    }
+  }
+}
+
+function launch(isHeart) {
+  rockets.push({ x: rand(W * .15, W * .85), y: H, top: rand(H * .15, H * .6), isHeart });
+}
+
+function celebrate() {
+  for (let i = 0; i < 12; i++) setTimeout(launch, i * 300, i % 2 === 0);
+}
+
+function step() {
+  c.globalCompositeOperation = 'destination-out';
+  c.fillStyle = '#0004';
+  c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'source-over';
+
+  rockets = rockets.filter(r => {
+    r.y -= Math.max(5, (r.y - r.top) * .045);
+    c.fillStyle = '#ffd98e';
+    c.fillRect(r.x, r.y, 3, 12);
+    if (r.y > r.top + 8) return true;
+    burst(r.x, r.y, r.isHeart);
+    return false;
+  });
+
+  parts = parts.filter(p => {
+    p.vx *= .95;
+    p.vy = p.vy * .95 + .025;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= p.fade;
+    c.globalAlpha = Math.max(0, p.life);
+    c.fillStyle = p.color;
+    if (p.isHeart) {
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(p.turn);
+      c.font = '18px serif';
+      c.fillText('♥', -7, 6);
+      c.restore();
+    } else {
+      c.beginPath();
+      c.arc(p.x, p.y, 2.5 * Math.max(0, p.life) + .5, 0, TAU);
+      c.fill();
+    }
+    c.globalAlpha = 1;
+    return p.life > 0;
+  });
+
+  if (!opened) updateHeart();
+}
+
+const heart = $('heart');
+let holding = false, progress = 0, phase = 0;
+
+function setHold(on) {
+  if (opened) return;
+  holding = on;
+  heart.classList.toggle('holding', on);
+}
+
+heart.onpointerdown = e => { heart.setPointerCapture(e.pointerId); setHold(true); };
+heart.onpointerup = heart.onpointercancel = heart.onblur = heart.onkeyup = () => setHold(false);
+heart.onkeydown = e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setHold(true); }
+};
+oncontextmenu = e => e.preventDefault();
+
+function playMusic() {
+  if (opened && music) music.play().catch(() => {});
+}
+addEventListener('pointerup', playMusic);
+addEventListener('keyup', playMusic);
+
+function updateHeart() {
+  progress = Math.max(0, Math.min(100, progress + (holding ? .6 : -1.2)));
+  phase += holding ? .15 + progress / 400 : .06;
+  const shake = holding && progress > 70 ? rand(-4, 4) : 0;
+  heart.style.transform = `translateX(${shake}px) scale(${1 + Math.max(0, Math.sin(phase)) * .08 + progress / 600})`;
+  $('liquid').setAttribute('transform', `translate(0 ${94 - progress})`);
+  $('blush').setAttribute('opacity', .3 + progress / 140);
+
+  if (holding && Math.random() < .25) {
+    const box = heart.getBoundingClientRect();
+    spark(box.x + box.width / 2, box.y + box.height / 2, rand(-9, 9), rand(-10, 5), '#ff8fb1', true);
+  }
+
+  let text = 'Press and hold the heart to open po, babi!';
+  if (holding) text = progress < 35 ? 'yan! yan! hold mo lang, babi!' : progress < 70 ? 'malapit na, malaaapitt naaa!!' : 'ayan na oh!';
+  else if (progress > 0) text = 'bakit mo ako iniwan po, babi? hold mo me ulit po!';
+  $('hint').textContent = text;
+
+  if (progress === 100) openLetter();
+}
+
+function openLetter() {
+  opened = true;
+  playMusic();
+  navigator.vibrate?.([100, 50, 200]);
+  $('gate').classList.add('hide');
+  burst(W / 2, H / 2, true);
+  celebrate();
+  setTimeout(showLetter, 2500);
+}
+
+function showLetter() {
+  $('letter').classList.remove('hide');
+  if (videoId) {
+    $('player').innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&playsinline=1&loop=1&playlist=${videoId}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
+}
+
+$('more').onclick = () => {
+  $('letter').classList.add('peek');
+  celebrate();
+  clearTimeout(peekTimer);
+  peekTimer = setTimeout(() => $('letter').classList.remove('peek'), 6000);
+};
+
+function resize() {
+  W = innerWidth;
+  H = innerHeight;
+  $('garden').width = $('sky').width = W;
+  $('garden').height = $('sky').height = H;
+}
+
+onresize = resize;
+resize();
+
+const start = performance.now();
+let last = start, waiting = 0;
+function loop(now) {
+  waiting += Math.min(100, now - last);
+  last = now;
+  for (; waiting >= 16.6; waiting -= 16.6) step();
+  drawGarden(now - start);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+const lines = ['Lighting up the fireworks babi…', 'Nauna na ko magpaputok…', 'Wrapping my hugs and kisses for you pa babi…', 'Almost ready na, babi!'];
+let left = 10;
+const countdown = setInterval(() => {
+  left--;
+  $('count').textContent = left;
+  $('status').textContent = lines[4 - left] || '';
+  if (left === 0) {
+    clearInterval(countdown);
+    $('loading').classList.add('hide');
+    $('gate').classList.remove('hide');
+  }
+}, 1000);
+</script>
+</body>
+</html>
